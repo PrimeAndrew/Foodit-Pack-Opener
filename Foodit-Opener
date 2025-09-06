@@ -1,0 +1,100 @@
+(() => {
+  const oldPanel = document.getElementById("packOpenerPanel");
+  if (oldPanel) oldPanel.remove();
+
+  const panel = document.createElement("div");
+  panel.id = "packOpenerPanel";
+  panel.style.position = "fixed";
+  panel.style.top = "20px";
+  panel.style.right = "20px";
+  panel.style.color = "#fff";
+  panel.style.padding = "15px";
+  panel.style.borderRadius = "10px";
+  panel.style.zIndex = 9999;
+  panel.style.fontFamily = "Arial, sans-serif";
+  panel.style.width = "220px";
+  panel.style.boxShadow = "0 4px 10px rgba(0,0,0,0.5)";
+  panel.style.background = "linear-gradient(270deg, red, orange, yellow, green, cyan, blue, violet, red)";
+  panel.style.backgroundSize = "1500% 1500%";
+  panel.style.animation = "rainbowAnim 10s ease infinite";
+
+  panel.innerHTML = `
+    <style>
+      @keyframes rainbowAnim {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+      }
+      #packOpenerPanel button {
+        background:#0008;
+        color:white;
+        border:none;
+        padding:6px;
+        border-radius:6px;
+        cursor:pointer;
+        margin-top:5px;
+      }
+      #packOpenerPanel button:hover {
+        background:#222;
+      }
+      #packOpenerPanel input {
+        border:none;
+        padding:5px;
+        border-radius:6px;
+        margin-bottom:5px;
+        width:100%;
+      }
+    </style>
+    <h3 style="margin-top:0;text-align:center;"> Pack Opener </h3>
+    <label>Pack Name:</label>
+    <input id="packNameInput" placeholder="og, milk, space, school, donut">
+    <button id="startBtn">Start FAST</button>
+    <button id="stopBtn">Stop</button>
+    <div id="status" style="margin-top:10px;font-size:12px;color:#eee;">Idle</div>
+  `;
+  document.body.appendChild(panel);
+
+  let running = false;
+
+  function getTokens() {
+    const match = document.body.innerText.match(/Tokens:\s([\d,]+)/);
+    return match ? parseInt(match[1].replace(/,/g, "")) : 0;
+  }
+
+  async function startOpening(packName) {
+    const status = document.getElementById("status");
+    running = true;
+    let count = 0;
+
+    while (running && getTokens() > 0) {
+      const btn = document.getElementById(`${packName}-pack`);
+      if (!btn) {
+        status.innerText = `👎 Could not find "${packName}" pack button`;
+        running = false;
+        return;
+      }
+      btn.click();
+      count++;
+      status.innerText = `Opened: ${count} packs`;
+
+      await new Promise(r => requestAnimationFrame(r)); // ⚡ super fast
+    }
+
+    status.innerText = "Stopped or out of tokens.";
+    running = false;
+  }
+
+  document.getElementById("startBtn").onclick = () => {
+    const packName = document.getElementById("packNameInput").value.trim().toLowerCase();
+    if (!packName) {
+      alert("Enter a pack name.");
+      return;
+    }
+    startOpening(packName);
+  };
+
+  document.getElementById("stopBtn").onclick = () => {
+    running = false;
+    document.getElementById("status").innerText = "Stopped";
+  };
+})();
